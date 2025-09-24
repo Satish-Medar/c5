@@ -1,0 +1,43 @@
+<svg width="500" height="500" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="faceGradient" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" style="stop-color:#f0f8ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6f3ff;stop-opacity:1" />
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Face circle -->
+  <circle cx="250" cy="250" r="200" fill="url(#faceGradient)" stroke="#4a90e2" stroke-width="8" filter="url(#glow)"/>
+  
+  <!-- Sad eyes -->
+  <ellipse cx="200" cy="220" rx="15" ry="25" fill="#2c3e50"/>
+  <ellipse cx="300" cy="220" rx="15" ry="25" fill="#2c3e50"/>
+  
+  <!-- Sad eyebrows -->
+  <path d="M 175 200 Q 200 185 225 195" stroke="#2c3e50" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M 275 195 Q 300 185 325 200" stroke="#2c3e50" stroke-width="6" fill="none" stroke-linecap="round"/>
+  
+  <!-- Sad mouth -->
+  <path d="M 200 330 Q 250 300 300 330" stroke="#2c3e50" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+  <!-- Antenna with dim glow -->
+  <line x1="250" y1="50" x2="250" y2="80" stroke="#4a90e2" stroke-width="6"/>
+  <circle cx="250" cy="40" r="12" fill="#00aaff" opacity="0.7" filter="url(#glow)"/>
+  
+  <!-- Tear drops -->
+  <ellipse cx="180" cy="260" rx="4" ry="12" fill="#87ceeb" opacity="0.9"/>
+  <ellipse cx="320" cy="260" rx="4" ry="12" fill="#87ceeb" opacity="0.9"/>
+  <ellipse cx="175" cy="280" rx="3" ry="8" fill="#87ceeb" opacity="0.7"/>
+  <ellipse cx="325" cy="280" rx="3" ry="8" fill="#87ceeb" opacity="0.7"/>
+  
+  <!-- Sad cheek indicators -->
+  <circle cx="150" cy="290" r="12" fill="#b3d9ff" opacity="0.4"/>
+  <circle cx="350" cy="290" r="12" fill="#b3d9ff" opacity="0.4"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg width="500" height="500" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="faceGradient" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" style="stop-color:#f0f8ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e6f3ff;stop-opacity:1" />
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Face circle -->
+  <circle cx="250" cy="250" r="200" fill="url(#faceGradient)" stroke="#4a90e2" stroke-width="8" filter="url(#glow)"/>
+  
+  <!-- Happy eyes (crescents) -->
+  <path d="M 175 220 Q 200 200 225 220" stroke="#2c3e50" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M 275 220 Q 300 200 325 220" stroke="#2c3e50" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+  <!-- Happy smile -->
+  <path d="M 200 300 Q 250 350 300 300" stroke="#2c3e50" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+  <!-- Antenna with excited glow -->
+  <line x1="250" y1="50" x2="250" y2="80" stroke="#4a90e2" stroke-width="6"/>
+  <circle cx="250" cy="40" r="12" fill="#00ff88" filter="url(#glow)"/>
+  <circle cx="250" cy="40" r="18" fill="#00ff88" opacity="0.3" filter="url(#glow)"/>
+  
+  <!-- Happy cheek blush -->
+  <circle cx="150" cy="280" r="20" fill="#ff6b9d" opacity="0.8"/>
+  <circle cx="350" cy="280" r="20" fill="#ff6b9d" opacity="0.8"/>
+  
+  <!-- Sparkles around face -->
+  <g fill="#ffd700" opacity="0.8">
+    <polygon points="120,150 125,165 140,160 130,175 145,185 125,180 120,195 115,180 95,185 110,175 100,160 115,165" transform="scale(0.5)"/>
+    <polygon points="380,150 385,165 400,160 390,175 405,185 385,180 380,195 375,180 355,185 370,175 360,160 375,165" transform="scale(0.5)"/>
+    <polygon points="250,100 255,115 270,110 260,125 275,135 255,130 250,145 245,130 225,135 240,125 230,110 245,115" transform="scale(0.3)"/>
+  </g>
+</svg>
