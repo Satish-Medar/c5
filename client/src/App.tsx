@@ -1,9 +1,12 @@
 import { Canvas } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import "@fontsource/inter";
 import Scene from "./components/Scene";
 import MaitriControls from "./components/MaitriControls";
+import MaitriFallbackAvatar from "./components/MaitriFallbackAvatar";
+import { WebGLErrorBoundary } from "./components/WebGLErrorBoundary";
+import { detectWebGL, getWebGLErrorMessage } from "./lib/webgl-detect";
 
 // Define control keys for the MAITRI avatar
 const controls = [
@@ -16,6 +19,98 @@ const controls = [
 ];
 
 function App() {
+  const [webglSupported, setWebglSupported] = useState<boolean | null>(null);
+  const [webglError, setWebglError] = useState<string>("");
+  const [contextLost, setContextLost] = useState<boolean>(false);
+  const [canvasInitialized, setCanvasInitialized] = useState<boolean>(false);
+  const contextLostCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const checkWebGL = () => {
+      const supported = detectWebGL();
+      setWebglSupported(supported);
+      
+      if (!supported) {
+        setWebglError(getWebGLErrorMessage());
+        console.warn("WebGL not supported, using fallback avatar");
+      } else {
+        console.log("WebGL supported, using 3D avatar");
+      }
+    };
+
+    checkWebGL();
+  }, []);
+
+  const handleWebGLError = (error: Error) => {
+    console.error("WebGL Error Boundary caught error:", error);
+    setWebglSupported(false);
+    setWebglError(`WebGL initialization failed: ${error.message}`);
+  };
+
+  const handleCanvasCreated = (state: any) => {
+    console.log("Three.js Canvas created successfully");
+    setCanvasInitialized(true);
+    
+    const canvas = state.gl.domElement;
+    
+    // Clean up previous listeners if any
+    if (contextLostCleanupRef.current) {
+      contextLostCleanupRef.current();
+    }
+    
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      console.warn("WebGL context lost, switching to fallback");
+      setContextLost(true);
+      setWebglError("WebGL context was lost - using compatibility mode");
+    };
+
+    const handleContextRestored = () => {
+      console.log("WebGL context restored, switching back to 3D");
+      setContextLost(false);
+      setWebglError("");
+    };
+    
+    const handleContextCreationError = (event: Event) => {
+      console.error("WebGL context creation error:", event);
+      setWebglSupported(false);
+      setWebglError("Failed to create WebGL context");
+    };
+
+    // Add all WebGL event listeners
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+    canvas.addEventListener('webglcontextcreationerror', handleContextCreationError);
+
+    // Store cleanup function
+    contextLostCleanupRef.current = () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      canvas.removeEventListener('webglcontextcreationerror', handleContextCreationError);
+    };
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (contextLostCleanupRef.current) {
+        contextLostCleanupRef.current();
+      }
+    };
+  }, []);
+
+  // Show loading while checking WebGL support
+  if (webglSupported === null) {
+    return (
+      <div className="w-full h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <div className="text-white text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+          <p>Initializing MAITRI...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
       {/* Header */}
@@ -27,31 +122,60 @@ function App() {
           <p className="text-gray-300 text-lg">
             Interactive AI Avatar with Emotion Recognition & Voice Commands
           </p>
+          {(!webglSupported || contextLost) && (
+            <div className="mt-2 p-2 bg-yellow-900/50 rounded-lg text-yellow-200 text-sm">
+              {contextLost ? "WebGL context lost - " : ""}Running in compatibility mode • {webglError}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Main 3D Scene */}
+      {/* Main Scene - 3D or Fallback */}
       <KeyboardControls map={controls}>
-        <Canvas
-          shadows
-          camera={{
-            position: [0, 0, 5],
-            fov: 75,
-            near: 0.1,
-            far: 1000
-          }}
-          gl={{
-            antialias: true,
-            powerPreference: "high-performance"
-          }}
-          className="w-full h-full"
-        >
-          <color attach="background" args={["#0f0f23"]} />
+        <div className="relative w-full h-full">
+          {webglSupported ? (
+            <WebGLErrorBoundary onWebGLError={handleWebGLError}>
+              <Canvas
+                shadows
+                camera={{
+                  position: [0, 0, 5],
+                  fov: 75,
+                  near: 0.1,
+                  far: 1000
+                }}
+                gl={{
+                  antialias: true,
+                  powerPreference: "high-performance",
+                  failIfMajorPerformanceCaveat: false
+                }}
+                dpr={[1, Math.min(1.5, typeof window !== 'undefined' ? window.devicePixelRatio : 1)]}
+                className="w-full h-full"
+                onCreated={handleCanvasCreated}
+              >
+                <color attach="background" args={["#0f0f23"]} />
+                
+                <Suspense fallback={null}>
+                  <Scene />
+                </Suspense>
+              </Canvas>
+            </WebGLErrorBoundary>
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-blue-900/20 to-purple-900/20">
+              <MaitriFallbackAvatar />
+            </div>
+          )}
           
-          <Suspense fallback={null}>
-            <Scene />
-          </Suspense>
-        </Canvas>
+          {/* Context Lost Overlay - shows fallback while keeping Canvas mounted */}
+          {contextLost && webglSupported && (
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20 z-10">
+              <MaitriFallbackAvatar />
+              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/60 text-white p-4 rounded-lg text-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mx-auto mb-2"></div>
+                <p className="text-sm">WebGL context lost - waiting for restoration...</p>
+              </div>
+            </div>
+          )}
+        </div>
       </KeyboardControls>
 
       {/* Controls Panel */}
@@ -70,6 +194,11 @@ function App() {
           <li>• S Sad Expression</li>
           <li>• N Neutral Expression</li>
         </ul>
+        <div className="mt-2 pt-2 border-t border-white/20">
+          <p className="text-xs text-gray-400">
+            Mode: {webglSupported && !contextLost ? "3D Rendering" : contextLost ? "Context Recovery" : "Compatibility"}
+          </p>
+        </div>
       </div>
     </div>
   );
