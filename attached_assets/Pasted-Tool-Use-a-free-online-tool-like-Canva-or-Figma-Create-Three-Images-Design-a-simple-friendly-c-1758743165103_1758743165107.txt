@@ -1,0 +1,188 @@
+Tool: Use a free online tool like Canva or Figma.
+
+Create Three Images: Design a simple, friendly, circular robot face. Save three versions:
+
+maitri_neutral.png (e.g., simple o_o eyes)
+
+maitri_happy.png (e.g., smiling ^_^ eyes)
+
+maitri_sad.png (e.g., downturned mouth or sad eyes)
+
+Crucial Requirements:
+
+Transparent Background: Make sure the background of the images is transparent.
+
+Same Size: All three images should be the exact same dimensions (e.g., 500x500 pixels).
+
+Centered: The face should be perfectly centered in each image file.
+
+Step 2: Project Setup
+Create a folder for your project, for example, maitri_app.
+
+Inside maitri_app, create a file named app.py.
+
+Inside maitri_app, create a folder named assets.
+
+Place your three .png images inside the assets folder.
+
+Your folder structure should look like this:
+
+maitri_app/
+├── assets/
+│   ├── maitri_happy.png
+│   ├── maitri_neutral.png
+│   └── maitri_sad.png
+└── app.py
+Step 3: Install Libraries
+Open your terminal or command prompt and install the necessary Python libraries:
+
+Bash
+
+pip install streamlit pillow
+Step 4: The Python Code (app.py)
+Copy and paste the following code into your app.py file. This script creates the Streamlit dashboard, loads your images, and provides buttons to simulate the output from your AI models.
+
+Python
+
+import streamlit as st
+from PIL import Image
+import os
+
+# --- Page Configuration ---
+st.set_page_config(
+    page_title="MAITRI AI Companion",
+    page_icon="🤖",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
+
+# --- Asset Loading ---
+# This part loads your images. The @st.cache_data decorator ensures the images are
+# loaded only once, which makes the app faster.
+
+@st.cache_data
+def load_images():
+    """Loads all MAITRI expression images from the assets folder."""
+    assets_path = "assets"
+    image_files = {
+        "neutral": os.path.join(assets_path, "maitri_neutral.png"),
+        "happy": os.path.join(assets_path, "maitri_happy.png"),
+        "sad": os.path.join(assets_path, "maitri_sad.png"),
+    }
+    
+    # Verify that files exist before trying to open them
+    for emotion, path in image_files.items():
+        if not os.path.exists(path):
+            st.error(f"Error: Image for '{emotion}' not found at '{path}'. Please check your 'assets' folder.")
+            return None
+
+    images = {emotion: Image.open(path) for emotion, path in image_files.items()}
+    return images
+
+# --- Core Functions ---
+
+def rotate_image(image: Image.Image, angle: int) -> Image.Image:
+    """Rotates a PIL Image while maintaining a transparent background."""
+    # The 'expand=True' argument makes sure the new image is large enough to
+    # hold the entire rotated content without clipping.
+    return image.rotate(angle, resample=Image.BICUBIC, expand=True)
+
+# --- Streamlit UI ---
+
+st.title("MAITRI - AI Companion")
+st.markdown("This is a simulation of the MAITRI AI avatar. Use the controls below to simulate voice commands and detected emotions.")
+
+# Load the images. If loading fails, stop the app.
+MAITRI_FACES = load_images()
+if not MAITRI_FACES:
+    st.stop()
+
+# --- State Management ---
+# st.session_state is Streamlit's way of remembering variables between interactions.
+# We use it to keep track of MAITRI's current rotation and emotion.
+
+if "rotation_angle" not in st.session_state:
+    st.session_state.rotation_angle = 0
+
+if "current_emotion" not in st.session_state:
+    st.session_state.current_emotion = "neutral"
+
+
+# --- Display the Avatar ---
+
+# Get the base image for the current emotion
+current_face_image = MAITRI_FACES[st.session_state.current_emotion]
+
+# Apply the current rotation
+rotated_face = rotate_image(current_face_image, st.session_state.rotation_angle)
+
+# Display the final image in the app
+st.image(rotated_face, use_column_width=True)
+
+
+# --- Controls to Simulate AI Output ---
+# In your real hackathon project, you would remove these buttons and have your
+# AI models call these state changes directly.
+
+st.subheader("Simulate AI Model Output")
+col1, col2 = st.columns(2)
+
+with col1:
+    st.markdown("#### Simulate Emotion Detection")
+    if st.button("Set Emotion to Happy 😊"):
+        st.session_state.current_emotion = "happy"
+        st.rerun()
+
+    if st.button("Set Emotion to Sad 😞"):
+        st.session_state.current_emotion = "sad"
+        st.rerun()
+
+    if st.button("Set to Neutral 😐"):
+        st.session_state.current_emotion = "neutral"
+        st.rerun()
+        
+with col2:
+    st.markdown("#### Simulate Voice Command")
+    if st.button("Turn 90° Left ⟲"):
+        st.session_state.rotation_angle -= 90
+        st.rerun()
+
+    if st.button("Turn 90° Right ⟳"):
+        st.session_state.rotation_angle += 90
+        st.rerun()
+
+    if st.button("Reset Orientation"):
+        st.session_state.rotation_angle = 0
+        st.rerun()
+
+# --- How to Integrate Section ---
+with st.expander("💡 How to Integrate This with Your AI Models"):
+    st.info(
+        """
+        To connect this UI to your backend AI:
+        
+        1.  **Emotion Detection:** After your `deepface` or other model analyzes the user's face and returns an emotion (e.g., `'happy'`), simply update the session state:
+            ```python
+            emotion = your_emotion_detection_function() # This returns 'happy', 'sad', etc.
+            st.session_state.current_emotion = emotion
+            ```
+        
+        2.  **Voice Commands:** When your speech recognition model detects a command like "turn left":
+            ```python
+            command = your_speech_to_text_function() # This might return 'turn_left'
+            if command == 'turn_left':
+                st.session_state.rotation_angle -= 90
+            elif command == 'turn_right':
+                st.session_state.rotation_angle += 90
+            ```
+            
+        After updating the state, call `st.rerun()` to instantly refresh the avatar on screen.
+        """
+    )
+
+Step 5: Run the App
+Open your terminal in the maitri_app folder and run the following command:
+
+Bash
+
+streamlit run app.py
