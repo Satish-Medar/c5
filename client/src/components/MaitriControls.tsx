@@ -1,10 +1,39 @@
+import { useState } from "react";
 import { useMaitri } from "../lib/stores/useMaitri";
+import EmotionDetector from "./EmotionDetector";
+import VoiceCommands from "./VoiceCommands";
+import VoiceResponseSystem from "./VoiceResponseSystem";
 
 export default function MaitriControls() {
   const { emotion, rotateLeft, rotateRight, resetRotation, setEmotion } = useMaitri();
+  const [emotionDetectionActive, setEmotionDetectionActive] = useState(false);
+  const [voiceCommandsActive, setVoiceCommandsActive] = useState(false);
+  const [voiceResponsesActive, setVoiceResponsesActive] = useState(false);
 
   return (
-    <div className="bg-black/40 backdrop-blur-sm rounded-lg p-6 max-w-4xl mx-auto">
+    <div className="bg-black/40 backdrop-blur-sm rounded-lg p-6 max-w-6xl mx-auto space-y-6">
+      {/* AI Features Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Emotion Detection */}
+        <EmotionDetector 
+          isActive={emotionDetectionActive}
+          onToggle={setEmotionDetectionActive}
+        />
+        
+        {/* Voice Commands */}
+        <VoiceCommands 
+          isActive={voiceCommandsActive}
+          onToggle={setVoiceCommandsActive}
+        />
+
+        {/* Voice Responses */}
+        <VoiceResponseSystem 
+          isActive={voiceResponsesActive}
+          onToggle={setVoiceResponsesActive}
+        />
+      </div>
+
+      {/* Manual Controls */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Emotion Controls */}
         <div>
@@ -42,6 +71,26 @@ export default function MaitriControls() {
             >
               😐 Set to Neutral
             </button>
+            <button
+              onClick={() => setEmotion("surprised")}
+              className={`w-full px-4 py-3 rounded-lg font-medium transition-all ${
+                emotion === "surprised"
+                  ? "bg-purple-600 text-white shadow-lg scale-105"
+                  : "bg-purple-800/30 text-purple-300 hover:bg-purple-700/50"
+              }`}
+            >
+              😮 Set to Surprised
+            </button>
+            <button
+              onClick={() => setEmotion("angry")}
+              className={`w-full px-4 py-3 rounded-lg font-medium transition-all ${
+                emotion === "angry"
+                  ? "bg-red-600 text-white shadow-lg scale-105"
+                  : "bg-red-800/30 text-red-300 hover:bg-red-700/50"
+              }`}
+            >
+              😠 Set to Angry
+            </button>
           </div>
         </div>
 
@@ -74,15 +123,18 @@ export default function MaitriControls() {
       </div>
 
       {/* Integration Info */}
-      <div className="mt-6 p-4 bg-blue-900/20 rounded-lg border border-blue-500/30">
+      <div className="p-4 bg-blue-900/20 rounded-lg border border-blue-500/30">
         <h4 className="text-blue-300 font-medium mb-2 flex items-center">
-          💡 How to Integrate with AI Models
+          💡 AI Integration Status
         </h4>
-        <p className="text-blue-200 text-sm leading-relaxed">
-          To connect this UI to your backend AI: Update emotion state when your emotion detection model returns results,
-          and update rotation when speech recognition detects voice commands like "turn left" or "turn right".
-          Use the useMaitri store to manage state changes from your AI models.
-        </p>
+        <div className="text-blue-200 text-sm leading-relaxed space-y-1">
+          <p>✅ <strong>Live Emotion Detection:</strong> AI-powered facial expression analysis</p>
+          <p>✅ <strong>Voice Commands:</strong> Speech recognition for hands-free control</p>
+          <p>✅ <strong>Voice Responses:</strong> Text-to-speech feedback from MAITRI</p>
+          <p className="mt-2 text-xs text-blue-300">
+            Use manual controls below when AI features are disabled or for precise testing.
+          </p>
+        </div>
       </div>
     </div>
   );
